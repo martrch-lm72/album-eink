@@ -106,7 +106,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 /* the panel's ink dots are far finer to the eye than on a monitor: soften the printed picture
    (all inks together, so colours keep their weight) by about one panel pixel */
 .frame{container-type:inline-size}
-.plate, .compare .after{filter:blur(calc(100cqw / 800 * var(--soft,1.25)))}
+.plate{filter:blur(calc(100cqw / 800 * var(--soft,1.25)))}
 .plate canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
 .plate canvas.ink-white{mix-blend-mode:normal}
 .drums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:20px}
@@ -137,35 +137,10 @@ h3{font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;line-height:1.02;margin-
 
 /* inks spread: before / after */
 .inks{background:var(--paper)}
-.inks-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:clamp(32px,5vw,80px);align-items:start}
+.inks-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:end}
+.lede-2{font-size:clamp(17px,1.2vw,20px);line-height:1.55;max-width:46ch;margin:0}
 .inks h2 .pull{--pull-ink:var(--yellow);--mx:-3px;--my:3px;--po:1}
 .inks h2 .pull > span{color:var(--black)}
-.compare{position:relative;aspect-ratio:800/480;background:var(--white);overflow:hidden;border:2px solid var(--black);
-  --cut:50%;touch-action:pan-y;cursor:ew-resize;user-select:none;container-type:inline-size}
-.compare img, .compare canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.compare .after{clip-path:inset(0 0 0 var(--cut))}
-.compare .seam{position:absolute;top:0;bottom:0;left:var(--cut);width:3px;margin-left:-1.5px;background:var(--black);pointer-events:none}
-.compare .seam::after{content:"";position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
-  background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c1e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat;
-  border:2px solid var(--black)}
-.compare .tag{position:absolute;top:10px;font-size:.72em;font-weight:750;text-transform:uppercase;letter-spacing:.08em;
-  background:var(--paper);padding:3px 8px;border:1.5px solid var(--black)}
-.compare .tag.l{left:10px}.compare .tag.r{right:10px;background:var(--yellow)}
-.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.loupe{position:absolute;width:150px;height:150px;border-radius:50%;border:3px solid var(--black);pointer-events:none;
-  box-shadow:0 10px 24px -8px rgba(0,0,0,.5);background-repeat:no-repeat;image-rendering:pixelated;display:none;z-index:3}
-.scenes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.scenes button{padding:0;border:2px solid transparent;background:none;cursor:pointer;width:clamp(64px,8vw,96px);aspect-ratio:5/3;border-radius:2px}
-.scenes button img{width:100%;height:100%;object-fit:cover}
-.scenes button[aria-pressed="true"]{border-color:var(--black);outline:2px solid var(--red);outline-offset:2px}
-.ink-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
-.ink-picker span{font-size:.8em;font-weight:700;margin-right:6px}
-.ink-picker button{font:inherit;font-size:.78em;font-weight:700;display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;
-  border:2px solid var(--black);background:var(--paper);border-radius:2px;cursor:pointer;color:var(--black)}
-.ink-picker button i{width:16px;height:16px;background:var(--c);border:1.5px solid var(--black);display:block}
-.ink-picker button[aria-pressed="true"]{background:var(--black);color:var(--paper)}
-.ink-picker button[aria-pressed="true"] i{border-color:var(--paper)}
-.fineprint{font-size:.8em;opacity:.8;margin-top:14px;max-width:60ch}
 @media (max-width:900px){.inks-grid{grid-template-columns:1fr}}
 
 /* gestures spread: blue flood */
@@ -245,6 +220,12 @@ h3{font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;line-height:1.02;margin-
 .cmd button{font:inherit;font-size:.78em;font-weight:750;border:0;background:var(--yellow);color:var(--black);padding:0 16px;cursor:pointer;flex:none;min-width:92px}
 .cmd button:hover{background:#f2df4a}
 .cmd + .cmd{margin-top:8px}
+.prereq{margin:0 0 clamp(30px,3.5vw,44px);padding-bottom:clamp(24px,3vw,34px);border-bottom:2px solid var(--black)}
+.prereq h3{font-size:clamp(20px,1.6vw,25px);margin:0 0 .5em}
+.prereq ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;max-width:78ch}
+.prereq li{position:relative;padding-left:26px;line-height:1.5}
+.prereq li::before{content:"";position:absolute;left:0;top:.42em;width:12px;height:12px;border:2px solid var(--black);background:var(--yellow)}
+.prereq code{overflow-wrap:anywhere}
 .note{font-size:.86em;margin-top:clamp(26px,3vw,36px);padding-top:18px;border-top:2px solid var(--black);max-width:none}
 kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid currentColor;border-bottom-width:3px;border-radius:3px;padding:0 .35em}
 
@@ -317,22 +298,9 @@ kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid c
         <div>
           <h2 id="h-inks"><span class="pull" data-pull="Six encres." data-i18n-pull="h1"><span data-i18n="h1">Six encres.</span></span></h2>
           <p class="lede" style="margin-top:.8em" data-i18n="inksLede">L'écran Spectra E6 ne sait afficher que noir, blanc, jaune, rouge, bleu et vert. Toutes les autres couleurs naissent de points mêlés, comme une image imprimée.</p>
-          <p data-i18n="inksP">Album E-Ink fait cette conversion dans le navigateur, avant l'envoi : recadrage, exposition, saturation, styles Photo, Cartoon, Peinture ou Pop art, puis tramage. Vous voyez le résultat tel que le cadre l'affichera, pas une version embellie.</p>
-          <div class="ink-picker" id="inkPicker" role="group" aria-label="Isoler une encre" data-i18n-aria="isolate">
-            <span data-i18n="one">Une seule encre :</span>
-          </div>
         </div>
         <div>
-          <div class="compare" id="compare">
-            <img class="before" alt="" id="cmpBefore" src="img/winter-original.jpg" width="800" height="480">
-            <canvas class="after" id="cmpAfter" width="800" height="480"></canvas>
-            <span class="seam" aria-hidden="true"></span>
-            <span class="tag l" data-i18n="before">Photo</span><span class="tag r" data-i18n="after">Six encres</span>
-            <div class="loupe" id="loupe" aria-hidden="true"></div>
-            <input type="range" min="0" max="100" value="50" id="cmpRange" aria-label="Comparer la photo et sa version en six encres" data-i18n-aria="cmpAria">
-          </div>
-          <div class="scenes" id="scenes" role="group" aria-label="Images de démonstration" data-i18n-aria="scenesAria"></div>
-          <p class="fineprint" data-i18n="synthetic">Photos Pexels converties par l'outil du projet. Faites glisser la séparation ; sur ordinateur, survolez la partie « six encres » pour voir les points à la loupe.</p>
+          <p class="lede-2" data-i18n="inksP">Album E-Ink fait cette conversion dans le navigateur, avant l'envoi : recadrage, exposition, saturation, styles Photo, Cartoon, Peinture ou Pop art, puis tramage. Vous voyez le résultat tel que le cadre l'affichera, pas une version embellie.</p>
         </div>
       </div>
     </div>
@@ -412,9 +380,19 @@ kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid c
   <section class="spread install" id="installer" aria-labelledby="h-i">
     <div class="wrap">
       <h2 id="h-i"><span class="pull" data-pull="À découper." data-i18n-pull="h6"><span data-i18n="h6">À découper.</span></span></h2>
-      <p class="lede" style="margin-top:.8em" data-i18n="iLede">Quatre étapes, une vingtaine de minutes. Il faut ESP-IDF v5.5.1 et un câble USB-C.</p>
+      <p class="lede" style="margin-top:.8em" data-i18n="iLede">Quatre étapes, une vingtaine de minutes une fois les outils installés.</p>
       <div class="coupon">
         <svg class="scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
+        <div class="prereq">
+          <h3 data-i18n="pTitle">Avant de commencer</h3>
+          <ul>
+            <li data-i18n="p1">Le cadre <b>Waveshare ESP32-S3-PhotoPainter 7,3″</b> (écran E6) et sa carte microSD, formatée en FAT32.</li>
+            <li data-i18n="p2">Un câble <b>USB-C qui transmet les données</b> : certains câbles ne font que charger.</li>
+            <li data-i18n="p3">Un ordinateur sous Linux, macOS ou Windows, avec <b>git</b>.</li>
+            <li data-i18n="p4"><b>ESP-IDF v5.5.1</b>, l'outil d'Espressif pour compiler et flasher : suivez <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/" rel="noopener">son guide d'installation</a> (environ 15 minutes). Lancez toutes les commandes ci-dessous dans un terminal où ESP-IDF est chargé (<code>. ~/esp/esp-idf/export.sh</code> sous Linux et macOS).</li>
+            <li data-i18n="p5">Le nom du port USB du cadre : <code>/dev/ttyACM0</code> sous Linux (ajoutez-vous au groupe <code>dialout</code>), <code>/dev/cu.usbmodem…</code> sous macOS, <code>COM3</code> ou voisin sous Windows. Remplacez-le dans les commandes si besoin.</li>
+          </ul>
+        </div>
         <ol class="steps">
           <li><div><h3 data-i18n="i1">Réveillez le cadre</h3><p data-i18n="i1d">Branchez-le en USB-C et maintenez <kbd>BOOT</kbd> 5 secondes : il reste éveillé en mode configuration.</p></div></li>
           <li><div><h3 data-i18n="i2">Sauvegardez le firmware d'origine</h3><p data-i18n="i2d">16 Mo, environ 4 minutes. C'est votre billet de retour.</p>
@@ -458,7 +436,6 @@ const INKS = [
   {id:'green',  rgb:[48,100,62],   fr:'Vert',  en:'Green'},
 ];
 const SCENES = ['oysters','balloons','winter','guitar'];
-const SCENE_LABEL = {balloons:{fr:'Montgolfières',en:'Hot-air balloons'}, oysters:{fr:'Étal d\'huîtres',en:'Oyster stall'}, winter:{fr:'Parc en hiver',en:'Winter park'}, guitar:{fr:'Guitariste',en:'Guitarist'}};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lang = 'fr';
 
@@ -474,9 +451,6 @@ const EN = {
   f1:'The inks', h1:'Six inks.',
   inksLede:'The Spectra E6 panel can only show black, white, yellow, red, blue and green. Every other colour is made of mingled dots, like a printed picture.',
   inksP:'Album E-Ink does that conversion in the browser, before uploading: crop, exposure, saturation, Photo, Cartoon, Painting or Pop art styles, then dithering. You see the result exactly as the frame will show it, not a prettier version.',
-  isolate:'Isolate one ink', one:'One ink only:', before:'Photo', after:'Six inks',
-  cmpAria:'Compare the photo with its six-ink version', scenesAria:'Demo images',
-  synthetic:'Pexels photos converted by the project\'s own tool. Drag the divider; on a computer, hover the “six inks” side to see the dots under a loupe.',
   f2:'How to use it', h2:'One button is enough.',
   p0:'Nothing<small>by default</small>', t0:'The slideshow runs itself', d0:'A new photo every 10 min, 30 min, 1 h, 3 h or once a day, with an optional night pause. Between pictures the frame is in deep sleep.',
   p1:'short press', t1:'Next photo', d1:'Right away, without waiting for the interval.',
@@ -504,7 +478,13 @@ const EN = {
   s3:'Power', s3d:'AXP2101, USB-C, optional 3.7 V battery (MX1.25)', s4:'Clock', s4d:'PCF85063, for the night pause',
   s5:'Storage', s5d:'microSD: photos as 800 × 480 BMP', s6:'Buttons',
   f6:'Install', h6:'Cut along the line.',
-  iLede:'Four steps, about twenty minutes. You need ESP-IDF v5.5.1 and a USB-C cable.',
+  iLede:'Four steps, about twenty minutes once the tools are installed.',
+  pTitle:'Before you start',
+  p1:'The <b>Waveshare ESP32-S3-PhotoPainter 7.3″</b> frame (E6 panel) and its microSD card, formatted as FAT32.',
+  p2:'A <b>USB-C cable that carries data</b>: some cables only charge.',
+  p3:'A computer running Linux, macOS or Windows, with <b>git</b>.',
+  p4:'<b>ESP-IDF v5.5.1</b>, Espressif\'s tool to build and flash: follow <a href="https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/get-started/" rel="noopener">its install guide</a> (about 15 minutes). Run every command below in a terminal where ESP-IDF is loaded (<code>. ~/esp/esp-idf/export.sh</code> on Linux and macOS).',
+  p5:'The frame\'s USB port name: <code>/dev/ttyACM0</code> on Linux (add yourself to the <code>dialout</code> group), <code>/dev/cu.usbmodem…</code> on macOS, <code>COM3</code> or similar on Windows. Change it in the commands if needed.',
   i1:'Wake the frame', i1d:'Plug it in over USB-C and hold <kbd>BOOT</kbd> for 5 seconds: it stays awake in configuration mode.',
   i2:'Back up the original firmware', i2d:'16 MB, about 4 minutes. That is your ticket back.',
   i3:'Get the code', i3d:'Optional: change the Wi-Fi name and password in <code>firmware/main/album_config.h</code>.',
@@ -541,7 +521,7 @@ function setLang(l){
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   document.title = l === 'en' ? 'Album E-Ink — a free, cloud-free e-paper photo frame' : 'Album E-Ink — un cadre photo e-paper libre, sans cloud';
   heroPause.textContent = t(paused ? 'play' : 'pause');
-  buildInkPicker();
+  labelDrums();
   fillRepo();
   try { localStorage.setItem('albumEinkLang', l); } catch {}
 }
@@ -621,57 +601,6 @@ function scheduleHero(){
 heroPause.addEventListener('click', () => { paused = !paused; heroPause.textContent = t(paused ? 'play' : 'pause'); scheduleHero(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(heroTimer); else scheduleHero(); });
 
-/* ── before / after, ink isolation, loupe ── */
-const cmp = document.getElementById('compare'), range = document.getElementById('cmpRange');
-const after = document.getElementById('cmpAfter'), before = document.getElementById('cmpBefore');
-const loupe = document.getElementById('loupe'), scenesEl = document.getElementById('scenes');
-let cmpScene = 'winter', isolated = -1;
-
-async function drawCompare(){
-  const sep = await separations(cmpScene);
-  before.src = `img/${cmpScene}-original.jpg`;
-  const ctx = after.getContext('2d');
-  if (isolated < 0) ctx.drawImage(sep.src, 0, 0);
-  else {
-    ctx.fillStyle = '#e6e6de'; ctx.fillRect(0, 0, sep.W, sep.H);
-    const tmp = document.createElement('canvas'); tmp.width = sep.W; tmp.height = sep.H;
-    tmp.getContext('2d').putImageData(sep.layers[isolated], 0, 0); ctx.drawImage(tmp, 0, 0);
-  }
-  loupe.style.backgroundImage = `url(${after.toDataURL()})`;
-}
-SCENES.forEach(s => {
-  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(s === cmpScene));
-  b.innerHTML = `<img src="img/${s}.png" alt="" width="96" height="58" loading="lazy">`;
-  b.dataset.scene = s;
-  b.addEventListener('click', () => { cmpScene = s; scenesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawCompare(); });
-  scenesEl.append(b);
-});
-function buildInkPicker(){
-  const box = document.getElementById('inkPicker');
-  box.querySelectorAll('button').forEach(b => b.remove());
-  INKS.forEach((ink, k) => {
-    const b = document.createElement('button'); b.type = 'button';
-    b.style.setProperty('--c', `rgb(${ink.rgb})`); b.setAttribute('aria-pressed', String(isolated === k));
-    b.innerHTML = `<i></i>${ink[lang]}`;
-    b.addEventListener('click', () => { isolated = isolated === k ? -1 : k; buildInkPicker(); drawCompare(); if (+range.value > 60) setCut(35); });
-    box.append(b);
-  });
-  labelDrums();
-  scenesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-label', SCENE_LABEL[b.dataset.scene][lang]));
-}
-function setCut(v){ range.value = v; cmp.style.setProperty('--cut', v + '%'); }
-range.addEventListener('input', () => setCut(range.value));
-cmp.addEventListener('pointermove', e => {
-  const r = cmp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if (e.pointerType !== 'mouse' || x / r.width * 100 < +range.value) { loupe.style.display = 'none'; return; }
-  const Z = 5, s = 150;
-  loupe.style.display = 'block';
-  loupe.style.left = (x - s / 2) + 'px'; loupe.style.top = (y - s / 2) + 'px';
-  loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-  loupe.style.backgroundPosition = `${-x * Z + s / 2}px ${-y * Z + s / 2}px`;
-});
-cmp.addEventListener('pointerleave', () => loupe.style.display = 'none');
-
 /* ── copy buttons ── */
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   const text = b.previousElementSibling.innerText.replace(/^\$ /gm, '');
@@ -683,7 +612,6 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 let saved = null; try { saved = localStorage.getItem('albumEinkLang'); } catch {}
 setLang(saved === 'fr' || saved === 'en' ? saved : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'));
 printHero(SCENES[0]).then(scheduleHero);
-drawCompare();
 </script>
 </body>
 </html>
