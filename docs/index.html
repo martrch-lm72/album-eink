@@ -137,11 +137,52 @@ h3{font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;line-height:1.02;margin-
 
 /* inks spread: before / after */
 .inks{background:var(--paper)}
-.inks-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:end}
-.lede-2{font-size:clamp(17px,1.2vw,20px);line-height:1.55;max-width:46ch;margin:0}
-.inks h2 .pull{--pull-ink:var(--yellow);--mx:-3px;--my:3px;--po:1}
-.inks h2 .pull > span{color:var(--black)}
-@media (max-width:900px){.inks-grid{grid-template-columns:1fr}}
+.demo-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 0;font-size:.86em;font-weight:600}
+.inks-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.lede-2{font-size:clamp(17px,1.2vw,20px);line-height:1.55;max-width:46ch;margin:1.2em 0 0}
+/* the frame in volume: a CSS box in flat inks, turned by the pointer over a quarter turn */
+.f3d{margin:0;min-width:0}
+.f3d-stage{container-type:inline-size;perspective:1500px;padding:8% 11% 10%;touch-action:pan-y;user-select:none}
+/* proportions of the real frame: a deep wooden box, wide flat moulding, the panel set back
+   behind a thin white mat, a black stand at the back */
+.f3d-body{--w:78cqw;--h:calc(var(--w)*.7);--d:calc(var(--w)*.13);--bz:calc(var(--w)*.085);--r:calc(var(--w)*.055);
+  position:relative;width:var(--w);height:var(--h);
+  transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-24deg));will-change:transform}
+.f3d-face{position:absolute;backface-visibility:hidden}
+.f3d-front,.f3d-back{inset:0}
+.f3d-front{transform:translateZ(calc(var(--d)/2));border:var(--bz) solid #cd8450;
+  border-top-color:#d48d59;border-bottom-color:#c47a47;box-shadow:inset 0 0 0 1px rgba(90,45,15,.35)}
+.f3d-back{transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:#7a4a26}
+.f3d-l,.f3d-r{top:0;height:100%;width:var(--d);left:calc(50% - var(--d)/2)}
+.f3d-l{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:#b9713f}
+.f3d-r{transform:rotateY(90deg) translateZ(calc(var(--w)/2));background:#a9632f}
+.f3d-t,.f3d-b{left:0;width:100%;height:var(--d);top:calc(50% - var(--d)/2)}
+.f3d-t{transform:rotateX(90deg) translateZ(calc(var(--h)/2));background:#dd9a68}
+.f3d-b{transform:rotateX(-90deg) translateZ(calc(var(--h)/2));background:#8c5127}
+/* inner walls of the recess, from the moulding back to the mat */
+.f3d-in{position:absolute;backface-visibility:hidden}
+.f3d-il,.f3d-ir{top:var(--bz);height:calc(var(--h) - 2*var(--bz));width:var(--r)}
+.f3d-il{left:var(--bz);transform-origin:left center;transform:translateZ(calc(var(--d)/2)) rotateY(90deg);background:#9c5b2b}
+.f3d-ir{right:var(--bz);transform-origin:right center;transform:translateZ(calc(var(--d)/2)) rotateY(-90deg);background:#b46c3a}
+.f3d-it,.f3d-ib{left:var(--bz);width:calc(var(--w) - 2*var(--bz));height:var(--r)}
+.f3d-it{top:var(--bz);transform-origin:center top;transform:translateZ(calc(var(--d)/2)) rotateX(-90deg);background:#8a4f25}
+.f3d-ib{bottom:var(--bz);transform-origin:center bottom;transform:translateZ(calc(var(--d)/2)) rotateX(90deg);background:#c07644}
+.f3d-mat{position:absolute;inset:var(--bz);transform:translateZ(calc(var(--d)/2 - var(--r)));background:var(--sheet,#fbfbf7);
+  display:grid;place-items:center;box-shadow:inset 0 calc(var(--w)*.012) calc(var(--w)*.02) rgba(60,30,10,.28)}
+.f3d-screen{width:94%;aspect-ratio:800/480;background:var(--white);overflow:hidden}
+/* light from the upper left: a broad, soft sheen slides over the matte panel as the frame turns,
+   and the moulding brightens or dims with it */
+.f3d-screen::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--go,.5);
+  background:linear-gradient(112deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.14) 40%,rgba(255,255,255,.26) 50%,rgba(255,255,255,.1) 62%,rgba(255,255,255,0) 80%) var(--gx,30%) 0/260% 100% no-repeat}
+.f3d-screen::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,12,6,.2),rgba(20,12,6,0) 9%),rgba(255,250,240,var(--haze,.04))}
+.f3d-front::after{content:"";position:absolute;inset:calc(var(--bz)*-1);pointer-events:none;mix-blend-mode:soft-light;opacity:var(--go,.5);
+  background:linear-gradient(112deg,rgba(255,255,255,0) 15%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 85%) var(--gx,30%) 0/260% 100% no-repeat}
+.f3d-stand{position:absolute;left:62%;top:42%;width:11%;height:60%;background:#1c1c1e;transform-origin:center top;
+  transform:translateZ(calc(var(--d)/-2)) rotateX(-24deg)}
+.f3d-shadow{width:70cqw;height:5cqw;margin:5cqw auto 0;border-radius:50%;background:var(--black);opacity:.22;filter:blur(2.2cqw);
+  transform:translateX(var(--sx,0)) scaleX(var(--ss,1))}
+@media (max-width:900px){.inks-grid{grid-template-columns:1fr}.f3d-stage{padding:4% 6% 8%}}
 
 /* gestures spread: blue flood */
 .gestures{background:var(--blue);color:var(--paper)}
@@ -298,10 +339,23 @@ kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid c
         <div>
           <h2 id="h-inks"><span class="pull" data-pull="Six encres." data-i18n-pull="h1"><span data-i18n="h1">Six encres.</span></span></h2>
           <p class="lede" style="margin-top:.8em" data-i18n="inksLede">L'écran Spectra E6 ne sait afficher que noir, blanc, jaune, rouge, bleu et vert. Toutes les autres couleurs naissent de points mêlés, comme une image imprimée.</p>
-        </div>
-        <div>
           <p class="lede-2" data-i18n="inksP">Album E-Ink fait cette conversion dans le navigateur, avant l'envoi : recadrage, exposition, saturation, styles Photo, Cartoon, Peinture ou Pop art, puis tramage. Vous voyez le résultat tel que le cadre l'affichera, pas une version embellie.</p>
         </div>
+        <figure class="f3d" id="f3d">
+          <div class="f3d-stage" role="img" aria-label="Le cadre Waveshare PhotoPainter en volume : il pivote d'un quart de tour en suivant la souris." data-i18n-aria="f3dAria">
+            <div class="f3d-body" id="f3dBody">
+              <div class="f3d-stand"></div>
+              <div class="f3d-face f3d-back"></div>
+              <div class="f3d-face f3d-l"></div><div class="f3d-face f3d-r"></div>
+              <div class="f3d-face f3d-t"></div><div class="f3d-face f3d-b"></div>
+              <div class="f3d-mat"><div class="f3d-screen"><img id="f3dImg" src="img/balloons.png" alt="" width="800" height="480"><i id="f3dFlash"></i></div></div>
+              <div class="f3d-in f3d-il"></div><div class="f3d-in f3d-ir"></div>
+              <div class="f3d-in f3d-it"></div><div class="f3d-in f3d-ib"></div>
+              <div class="f3d-face f3d-front"></div>
+            </div>
+            <div class="f3d-shadow" id="f3dShadow"></div>
+          </div>
+        </figure>
       </div>
     </div>
   </section>
@@ -332,6 +386,7 @@ kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid c
           <span class="tape l" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
           <img src="img/interface-galerie.jpg" width="1440" height="698" loading="lazy" alt="La page de l'album servie par le cadre : les photos affichées comme des tirages numérotés, avec les boutons Mélanger l'ordre et Ajouter des photos." data-i18n-alt="uiAlt">
           <figcaption data-i18n="uiCap">La galerie, avec les photos de démonstration.</figcaption>
+          <p class="demo-cta"><a class="btn" href="demo/"><span data-i18n="demoBtn">Essayer la démo</span></a> <span data-i18n="demoNote">La vraie page du cadre, avec un faux cadre dans votre navigateur.</span></p>
         </figure>
         <ul class="feat">
           <li style="--c:var(--yellow)"><b data-i18n="a1">Une galerie qui dit la vérité</b><span data-i18n="a1d">Les photos du cadre, dans l'ordre de passage, avec les couleurs de l'encre.</span></li>
@@ -461,6 +516,7 @@ const EN = {
   f3:'The album page', h3:'The frame is its own website.',
   uiAlt:'The album page served by the frame: photos shown as numbered prints, with Shuffle and Add photos buttons.',
   uiCap:'The gallery, with the demo photos (interface in French).',
+  demoBtn:'Try the demo', demoNote:'The frame\'s real page, with a pretend frame in your browser.',
   a1:'A gallery that tells the truth', a1d:'The frame\'s photos, in playing order, in the ink\'s real colours.',
   a2:'The built-in converter', a2d:'Drop JPEGs: crop, colours, styles and dithering, then upload.',
   a3:'A whole folder at once', a3d:'“Convert and send all”, with progress for every photo.',
@@ -479,6 +535,7 @@ const EN = {
   s5:'Storage', s5d:'microSD: photos as 800 × 480 BMP', s6:'Buttons',
   f6:'Install', h6:'Cut along the line.',
   iLede:'Four steps, about twenty minutes once the tools are installed.',
+  f3dAria:'The Waveshare PhotoPainter frame in volume: it turns a quarter turn, following the mouse.',
   pTitle:'Before you start',
   p1:'The <b>Waveshare ESP32-S3-PhotoPainter 7.3″</b> frame (E6 panel) and its microSD card, formatted as FAT32.',
   p2:'A <b>USB-C cable that carries data</b>: some cables only charge.',
@@ -600,6 +657,80 @@ function scheduleHero(){
 }
 heroPause.addEventListener('click', () => { paused = !paused; heroPause.textContent = t(paused ? 'play' : 'pause'); scheduleHero(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(heroTimer); else scheduleHero(); });
+
+/* ── the frame in volume: follows the pointer over a quarter turn (±45°) ── */
+(() => {
+  const stage = document.querySelector('.f3d-stage'), body = document.getElementById('f3dBody'), shadow = document.getElementById('f3dShadow');
+  const section = document.getElementById('encres');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;   // stays at its resting angle
+  let tx = -.53, ty = -.5, cx = tx, cy = ty, raf = 0, drag = false;
+  const draw = () => {
+    cx += (tx - cx) * .12; cy += (ty - cy) * .12;
+    body.style.setProperty('--ry', (cx * 45).toFixed(2) + 'deg');
+    body.style.setProperty('--rx', (-cy * 8).toFixed(2) + 'deg');
+    // sheen: crosses the panel with the turn, strongest when the frame faces away from the viewer
+    body.style.setProperty('--gx', ((1 - cx) * 50).toFixed(1) + '%');
+    body.style.setProperty('--go', (.35 + Math.abs(cx) * .6).toFixed(3));
+    body.style.setProperty('--haze', (.03 + Math.abs(cx) * .1).toFixed(3));
+    shadow.style.setProperty('--ss', (1 - Math.abs(cx) * .22).toFixed(3));
+    shadow.style.setProperty('--sx', (-cx * 4).toFixed(2) + 'cqw');
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .002 ? requestAnimationFrame(draw) : 0;
+  };
+  const aim = (x, y) => { tx = Math.max(-1, Math.min(1, x)); ty = Math.max(-1, Math.min(1, y)); if (!raf) raf = requestAnimationFrame(draw); };
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = section.getBoundingClientRect();
+    aim(e.clientX / innerWidth * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+  });
+  // touch and pen: drag across the frame
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') drag = true; });
+  addEventListener('pointerup', () => drag = false); addEventListener('pointercancel', () => drag = false);
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const r = stage.getBoundingClientRect();
+    aim((e.clientX - r.left) / r.width * 2 - 1, 0);
+  });
+})();
+
+/* ── e-paper refresh in the 3D frame: the panel flashes black, white and negatives while its
+   pigments settle. 5 s here (about 20 s on the real Spectra E6), a new photo every 20 s ── */
+(() => {
+  const img = document.getElementById('f3dImg'), flash = document.getElementById('f3dFlash');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const BLACK = 'rgb(28,28,30)', WHITE = 'rgb(230,230,222)';
+  let n = SCENES.indexOf('balloons'), busy = false;
+  // [start ms, image filter, flat colour over the image (or null), swap to the new photo]
+  const STEPS = (next) => [
+    [0,    'invert(1)', null],
+    [500,  'invert(1)', BLACK],
+    [900,  'none', WHITE],
+    [1300, 'none', BLACK],
+    [1600, 'none', WHITE, next],
+    [2050, 'invert(1) contrast(.55)', null],
+    [2650, 'sepia(1) saturate(3) hue-rotate(-18deg) contrast(.8)', null],
+    [3200, 'none', BLACK],
+    [3450, 'invert(1)', null],
+    [3950, 'saturate(.25) contrast(.6) brightness(1.2)', null],
+    [4500, 'saturate(.7) contrast(.85)', null],
+    [5000, 'none', null],
+  ];
+  async function refresh(){
+    if (busy || document.hidden) return;
+    busy = true;
+    n = (n + 1) % SCENES.length;
+    const src = `img/${SCENES[n]}.png`;
+    try { await loadImg(src); } catch { busy = false; return; }
+    if (calm) { img.src = src; busy = false; return; }
+    for (const [at, filter, colour, swap] of STEPS(src)) setTimeout(() => {
+      if (swap) img.src = swap;
+      img.style.filter = filter;
+      if (colour) flash.style.backgroundColor = colour;
+      flash.style.opacity = colour ? 1 : 0;
+      if (at === 5000) busy = false;
+    }, at);
+  }
+  setInterval(refresh, 20000);
+})();
 
 /* ── copy buttons ── */
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {

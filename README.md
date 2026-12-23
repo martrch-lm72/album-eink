@@ -83,6 +83,7 @@ ou ponctuellement `sudo chmod a+rw /dev/ttyACM0`.
 | `firmware/main/www/index.html` | la page de l'album, un seul fichier hors ligne, compressé dans la flash à la compilation |
 | `firmware/tools/make_screens.py` | dessine les écrans e-paper du cadre (`main/assets/*.bin`) |
 | `firmware/tools/mock_server.py` | faux cadre pour travailler sur la page sans le matériel : `python3 firmware/tools/mock_server.py 8765` |
+| `docs/demo/` | démo en ligne : la page du cadre avec un faux cadre dans le navigateur, générée par `python3 docs/tools/make_demo.py` |
 | `index.html` | le convertisseur seul, à ouvrir dans un navigateur, pour préparer des BMP sans le cadre |
 | `convert.py` | le même convertisseur en ligne de commande (Pillow) : `python3 convert.py --paysage sortie/ photo1.jpg photo2.jpg` |
 
