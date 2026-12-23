@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album E-Ink — un cadre photo e-paper libre, sans cloud</title>
+<meta name="description" content="Firmware libre pour le cadre Waveshare ESP32-S3-PhotoPainter 7,3 pouces : diaporama automatique, Wi-Fi intégré, conversion des photos en six encres, aucun cloud.">
+<meta name="theme-color" content="#e8d228">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e8d228'/%3E%3Crect x='5' y='8' width='22' height='16' fill='%231c1c1e'/%3E%3Crect x='7' y='10' width='18' height='12' fill='%23284a9e'/%3E%3Ccircle cx='19' cy='14' r='3' fill='%23e8d228'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Bricolage";font-style:normal;font-weight:200 800;font-display:swap;
+  src:url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage";font-style:normal;font-weight:200 800;font-display:swap;
+  src:url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  /* the frame's six inks, as measured on the panel */
+  --black:#1c1c1e; --white:#e6e6de; --yellow:#e8d228; --red:#aa1e1c; --blue:#284a9e; --green:#30643e;
+  --paper:#f1f2ef;           /* white riso stock */
+  --ink:var(--black);
+  --font:"Bricolage", "Trebuchet MS", sans-serif;
+  --mono:ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, monospace;
+  --gutter:clamp(20px, 5vw, 72px);
+  --step:clamp(72px, 11vw, 148px);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--font);font-optical-sizing:auto;color:var(--ink);background:var(--paper);
+  font-size:clamp(17px, 1.05vw + 12px, 20px);line-height:1.55;font-variation-settings:"wdth" 100}
+::selection{background:var(--yellow);color:var(--black)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.16em}
+:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+img,canvas{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-weight:800;line-height:.92;letter-spacing:-.035em;margin:0;text-wrap:balance}
+p{margin:0 0 1em;max-width:62ch;text-wrap:pretty}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--gutter)}
+
+/* paper grain over everything, printed not glowing */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .42  0 0 0 0 .38  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* a misregistered second pull of a heading: the same words, another drum, slightly off */
+.pull{position:relative;display:inline-block}
+.pull::before{content:attr(data-pull);position:absolute;left:0;top:0;z-index:1;color:var(--pull-ink, var(--red));opacity:var(--po, .6);
+  mix-blend-mode:multiply;transform:translate(var(--mx, 3px), var(--my, 2px));pointer-events:none;white-space:inherit}
+.pull > span{position:relative}
+
+/* halftone dot field, one ink */
+.dots{background-image:radial-gradient(circle at center, var(--dot, var(--black)) 0 32%, transparent 34%);
+  background-size:var(--ds, 9px) var(--ds, 9px)}
+
+/* ink buttons */
+.btn{--b:var(--red);display:inline-flex;align-items:center;gap:.55em;font:inherit;font-weight:750;font-size:1.05em;
+  padding:.72em 1.25em .78em;border:0;border-radius:2px;color:var(--paper);background:var(--b);text-decoration:none;cursor:pointer;
+  position:relative;isolation:isolate;transition:transform .35s var(--ease)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:1.1em;height:1.1em;flex:none}
+.link-arrow{font-weight:700;display:inline-flex;align-items:center;gap:.4em}
+.link-arrow svg{width:1em;height:1em;transition:transform .3s var(--ease)}
+.link-arrow:hover svg{transform:translate(3px,-3px)}
+
+/* ───────────── cover ───────────── */
+.cover{background:var(--yellow);position:relative;overflow:hidden;padding-bottom:clamp(48px,7vw,96px)}
+.cover .dots{position:absolute;--dot:var(--red);--ds:11px;opacity:.55;mix-blend-mode:multiply;pointer-events:none}
+.cover .dots.a{width:46vw;height:46vw;right:-12vw;bottom:-22vw;border-radius:50%;
+  -webkit-mask:radial-gradient(circle, #000 20%, transparent 70%);mask:radial-gradient(circle, #000 20%, transparent 70%)}
+.staple{position:absolute;left:clamp(8px,1.6vw,22px);width:7px;height:54px;border-radius:2px;
+  background:linear-gradient(90deg,#8d8d8a,#d8d8d2 45%,#7b7b78);box-shadow:1px 2px 2px rgba(28,28,30,.3)}
+.staple.s1{top:24%}.staple.s2{top:68%}
+@media (max-width:640px){.staple{display:none}.coupon{padding:22px 16px}.steps > li{gap:10px}.cmd{flex-direction:column}.cmd button{min-height:42px}}
+.strip{display:flex;align-items:center;gap:clamp(14px,2.5vw,32px);padding-top:22px;padding-bottom:22px;font-weight:650;font-size:.92em}
+.strip .mark{font-weight:800;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:.5em;text-decoration:none}
+.strip .mark i{display:inline-block;width:1.05em;height:.7em;background:var(--black);position:relative}
+.strip .mark i::after{content:"";position:absolute;inset:2px;background:var(--blue)}
+.strip nav{display:flex;gap:clamp(12px,2vw,28px)}
+.strip nav a{text-decoration:none}.strip nav a:hover{text-decoration:underline}
+.lang{display:inline-flex;border:2px solid var(--black);border-radius:2px;overflow:hidden}
+.lang button{font:inherit;font-weight:750;font-size:.85em;padding:.25em .6em;border:0;background:transparent;color:var(--black);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--black);color:var(--yellow)}
+@media (max-width:760px){.strip nav{display:none}}
+
+.cover-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;
+  padding-top:clamp(12px,3vw,40px)}
+.cover h1{font-size:clamp(64px, 10.4vw, 168px);color:var(--blue);letter-spacing:-.05em;line-height:.84;font-weight:800;
+  font-variation-settings:"wdth" 75}
+.cover h1 .pull{--pull-ink:var(--red);--mx:clamp(2px,.035em,5px);--my:clamp(2px,.028em,4px);--po:.35}
+.hook{font-size:clamp(24px,2.3vw,36px);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:.6em 0 .5em;max-width:18ch}
+.sub{font-size:1.02em;max-width:44ch;margin-bottom:1.6em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
+.issue{margin-top:clamp(22px,3vw,40px);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78em;font-weight:650;text-transform:uppercase;letter-spacing:.08em}
+
+/* the frame */
+.frame-wrap{position:relative}
+.frame{background:#fbfbf7;padding:clamp(14px,2vw,26px);border-radius:3px;position:relative;
+  box-shadow:0 1px 0 rgba(28,28,30,.12), 0 18px 40px -14px rgba(60,40,0,.45), 0 4px 10px -4px rgba(60,40,0,.3);
+  transform:rotate(-1.4deg)}
+.frame::after{content:"";position:absolute;inset:clamp(14px,2vw,26px);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+.plate{position:relative;aspect-ratio:800/480;background:var(--white);overflow:hidden}
+/* the panel's ink dots are far finer to the eye than on a monitor: soften the printed picture
+   (all inks together, so colours keep their weight) by about one panel pixel */
+.frame{container-type:inline-size}
+.plate, .compare .after{filter:blur(calc(100cqw / 800 * var(--soft,1.25)))}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.plate canvas.ink-white{mix-blend-mode:normal}
+.drums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:20px}
+.drum{font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:flex;flex-direction:column;gap:5px}
+.drum b{display:block;height:14px;background:var(--c);border:1.5px solid var(--black)}
+.drum.on b{outline:2px solid var(--black);outline-offset:2px}
+.frame-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:.8em;font-weight:600}
+.frame-cap button{font:inherit;font-weight:750;background:none;border:0;border-bottom:2px solid currentColor;padding:2px 0;cursor:pointer;color:inherit}
+@media (max-width:600px){
+  .strip{padding-top:14px;padding-bottom:12px}
+  .drums{margin-top:14px}.drum span{display:none}.drum b{height:10px}
+  .frame-cap{margin-top:8px;font-size:.74em}
+  .cover h1{font-size:54px}
+  .hook{font-size:22px;margin:.45em 0 .4em}
+  .sub{font-size:.95em;margin-bottom:1.1em}
+}
+@media (max-width:900px){
+  .cover-grid{grid-template-columns:1fr}
+  .frame-wrap{order:-1;max-width:640px}
+}
+
+/* ───────────── spreads ───────────── */
+section{position:relative}
+.spread{padding:var(--step) 0}
+h2{font-size:clamp(46px,7vw,112px);font-variation-settings:"wdth" 80;letter-spacing:-.04em}
+h3{font-size:clamp(24px,2vw,32px);letter-spacing:-.02em;line-height:1.02;margin-bottom:.45em}
+.lede{font-size:clamp(20px,1.5vw,25px);line-height:1.42;font-weight:500;max-width:40ch}
+
+/* inks spread: before / after */
+.inks{background:var(--paper)}
+.inks-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:clamp(32px,5vw,80px);align-items:start}
+.inks h2 .pull{--pull-ink:var(--yellow);--mx:-3px;--my:3px;--po:1}
+.inks h2 .pull > span{color:var(--black)}
+.compare{position:relative;aspect-ratio:800/480;background:var(--white);overflow:hidden;border:2px solid var(--black);
+  --cut:50%;touch-action:pan-y;cursor:ew-resize;user-select:none;container-type:inline-size}
+.compare img, .compare canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .after{clip-path:inset(0 0 0 var(--cut))}
+.compare .seam{position:absolute;top:0;bottom:0;left:var(--cut);width:3px;margin-left:-1.5px;background:var(--black);pointer-events:none}
+.compare .seam::after{content:"";position:absolute;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c1e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/20px no-repeat;
+  border:2px solid var(--black)}
+.compare .tag{position:absolute;top:10px;font-size:.72em;font-weight:750;text-transform:uppercase;letter-spacing:.08em;
+  background:var(--paper);padding:3px 8px;border:1.5px solid var(--black)}
+.compare .tag.l{left:10px}.compare .tag.r{right:10px;background:var(--yellow)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.loupe{position:absolute;width:150px;height:150px;border-radius:50%;border:3px solid var(--black);pointer-events:none;
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.5);background-repeat:no-repeat;image-rendering:pixelated;display:none;z-index:3}
+.scenes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.scenes button{padding:0;border:2px solid transparent;background:none;cursor:pointer;width:clamp(64px,8vw,96px);aspect-ratio:5/3;border-radius:2px}
+.scenes button img{width:100%;height:100%;object-fit:cover}
+.scenes button[aria-pressed="true"]{border-color:var(--black);outline:2px solid var(--red);outline-offset:2px}
+.ink-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+.ink-picker span{font-size:.8em;font-weight:700;margin-right:6px}
+.ink-picker button{font:inherit;font-size:.78em;font-weight:700;display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;
+  border:2px solid var(--black);background:var(--paper);border-radius:2px;cursor:pointer;color:var(--black)}
+.ink-picker button i{width:16px;height:16px;background:var(--c);border:1.5px solid var(--black);display:block}
+.ink-picker button[aria-pressed="true"]{background:var(--black);color:var(--paper)}
+.ink-picker button[aria-pressed="true"] i{border-color:var(--paper)}
+.fineprint{font-size:.8em;opacity:.8;margin-top:14px;max-width:60ch}
+@media (max-width:900px){.inks-grid{grid-template-columns:1fr}}
+
+/* gestures spread: blue flood */
+.gestures{background:var(--blue);color:var(--paper)}
+.gestures h2 .pull{--pull-ink:var(--yellow);--mx:3px;--my:-2px;--po:1}
+.g-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start;margin-top:clamp(36px,5vw,64px)}
+.g-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.g-list li{display:grid;grid-template-columns:clamp(88px,9vw,128px) 1fr;gap:20px;padding:22px 0;border-top:2px solid rgba(244,243,238,.5)}
+.g-list li:last-child{border-bottom:2px solid rgba(244,243,238,.5)}
+.press{font-weight:800;font-size:clamp(30px,3vw,46px);line-height:.9;letter-spacing:-.04em;color:var(--yellow);font-variation-settings:"wdth" 75}
+.press small{display:block;font-size:12px;letter-spacing:.04em;font-weight:700;text-transform:uppercase;color:var(--paper);margin-top:6px}
+.g-list h3{font-size:clamp(21px,1.7vw,27px);margin-bottom:.3em}
+.g-list p{margin:0;opacity:.9}
+.screen-print{background:#fbfbf7;padding:clamp(12px,1.6vw,20px);transform:rotate(1.2deg);
+  box-shadow:0 22px 40px -18px rgba(0,0,20,.7)}
+.screen-print img{width:100%}
+.screen-print figcaption{color:var(--black);font-size:.78em;font-weight:650;margin-top:10px}
+@media (max-width:900px){.g-grid{grid-template-columns:1fr}}
+
+/* album spread */
+.album{background:var(--paper)}
+.album h2 .pull{--pull-ink:var(--red);--mx:-3px;--my:-2px;--po:.7}
+.album-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);margin-top:clamp(36px,5vw,64px);align-items:start}
+.pasted{position:relative;transform:rotate(-.8deg);background:var(--paper);border:2px solid var(--black);padding:0;box-shadow:0 26px 50px -22px rgba(0,0,0,.6)}
+.pasted img{width:100%}
+.tape{position:absolute;width:120px;height:34px;background:rgba(232,210,40,.78);mix-blend-mode:multiply;top:-16px}
+.tape.l{left:8%;transform:rotate(-6deg)}.tape.r{right:8%;transform:rotate(5deg)}
+.pasted figcaption{position:absolute;left:0;bottom:-34px;font-size:.78em;font-weight:650}
+.feat{list-style:none;margin:0;padding:0}
+.feat li{padding:18px 0 18px 46px;border-top:2px solid var(--black);position:relative}
+.feat li:last-child{border-bottom:2px solid var(--black)}
+.feat li::before{content:"";position:absolute;left:0;top:22px;width:26px;height:26px;background:var(--c, var(--blue));border:2px solid var(--black)}
+.feat b{display:block;font-size:1.08em;letter-spacing:-.01em}
+.feat span{display:block;font-size:.92em;opacity:.85}
+@media (max-width:980px){.album-layout{grid-template-columns:1fr}.pasted figcaption{position:static;margin-top:12px;color:var(--paper);padding:0 12px 10px}}
+
+/* manifesto: red flood */
+.home{background:var(--red);color:var(--paper);overflow:hidden}
+.home .big{font-size:clamp(52px,9.5vw,164px);font-weight:800;line-height:.86;letter-spacing:-.05em;font-variation-settings:"wdth" 75;margin:0}
+.home .big s{text-decoration:none;position:relative;color:var(--yellow);white-space:nowrap}
+.home .big s::after{content:"";position:absolute;left:-.04em;right:-.04em;top:52%;height:.09em;background:var(--paper);transform:rotate(-2.5deg)}
+.home .dots{position:absolute;--dot:var(--black);--ds:12px;opacity:.28;right:-6vw;top:-6vw;width:40vw;height:40vw;border-radius:50%;
+  -webkit-mask:radial-gradient(circle, #000 15%, transparent 68%);mask:radial-gradient(circle, #000 15%, transparent 68%)}
+.home-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:clamp(40px,6vw,80px)}
+.home-cols p{margin:0}
+.home-cols b{display:block;font-size:1.15em;margin-bottom:.25em}
+@media (max-width:820px){.home-cols{grid-template-columns:1fr}}
+
+/* hardware: green flood */
+.hardware{background:var(--green);color:var(--paper)}
+.hardware h2 .pull{--pull-ink:var(--yellow);--mx:-3px;--my:2px;--po:1}
+.hw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);margin-top:clamp(36px,5vw,64px)}
+.spec{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0}
+.spec dt,.spec dd{margin:0;padding:12px 0;border-top:1.5px solid rgba(244,243,238,.45)}
+.spec dt{font-weight:750;padding-right:24px;white-space:nowrap}
+.spec dd{font-variant-numeric:tabular-nums}
+.hardware .btn{--b:var(--yellow);color:var(--black)}
+
+@media (max-width:820px){.hw-grid{grid-template-columns:1fr}.spec dt{white-space:normal}}
+
+/* install: white paper, the coupon */
+.install{background:var(--paper)}
+.install h2 .pull{--pull-ink:var(--blue);--mx:3px;--my:3px;--po:.65}
+.coupon{margin-top:clamp(36px,5vw,64px);border:3px dashed var(--black);padding:clamp(22px,3.5vw,48px);position:relative;background:var(--paper)}
+.coupon .scissors{position:absolute;top:-17px;left:36px;width:30px;height:30px;background:var(--paper);padding:2px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:clamp(26px,3vw,38px)}
+.steps > li{display:grid;grid-template-columns:clamp(44px,4vw,60px) minmax(0,1fr);gap:18px;counter-increment:s}
+.steps > li::before{content:counter(s);font-weight:800;font-size:clamp(34px,3.4vw,52px);line-height:.85;color:var(--red);letter-spacing:-.04em}
+.steps > li > div{min-width:0}
+.note code,.steps p code{overflow-wrap:anywhere}
+.steps h3{font-size:clamp(20px,1.6vw,25px)}
+.steps p{margin:.2em 0 .7em}
+.cmd{display:flex;align-items:stretch;background:var(--black);color:var(--paper);border-radius:2px;max-width:100%;overflow:hidden}
+.cmd code{font-family:var(--mono);font-size:.82em;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;line-height:1.5;
+  scrollbar-color:#555 transparent;scrollbar-width:thin}
+.cmd code .p{color:var(--yellow);user-select:none}
+.cmd button{font:inherit;font-size:.78em;font-weight:750;border:0;background:var(--yellow);color:var(--black);padding:0 16px;cursor:pointer;flex:none;min-width:92px}
+.cmd button:hover{background:#f2df4a}
+.cmd + .cmd{margin-top:8px}
+.note{font-size:.86em;margin-top:clamp(26px,3vw,36px);padding-top:18px;border-top:2px solid var(--black);max-width:none}
+kbd{font-family:var(--font);font-weight:750;font-size:.86em;border:1.5px solid currentColor;border-bottom-width:3px;border-radius:3px;padding:0 .35em}
+
+/* colophon */
+.colophon{background:var(--black);color:var(--paper);padding:clamp(56px,8vw,110px) 0 40px;font-size:.92em}
+.colophon .mast{font-size:clamp(44px,8vw,120px);font-weight:800;letter-spacing:-.05em;line-height:.85;font-variation-settings:"wdth" 75;color:var(--yellow)}
+.colophon .mast .pull{--pull-ink:var(--red);--mx:4px;--my:3px;--po:1}
+.colophon .mast .pull::before{mix-blend-mode:screen}
+.c-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:clamp(36px,5vw,64px)}
+.c-grid h3{font-size:1em;letter-spacing:0;text-transform:uppercase;font-weight:750;margin-bottom:.6em;color:var(--yellow)}
+.c-grid p{max-width:44ch}
+.inkbar{display:flex;height:10px;margin-top:clamp(40px,6vw,72px)}
+.inkbar i{flex:1;background:var(--c)}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:18px;font-size:.84em;opacity:.8}
+@media (max-width:820px){.c-grid{grid-template-columns:1fr}}
+
+/* on-load print sequence lives in JS; nothing is hidden before it runs */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="cover" id="top">
+  <span class="staple s1" aria-hidden="true"></span><span class="staple s2" aria-hidden="true"></span>
+  <div class="dots a" aria-hidden="true"></div>
+  <div class="wrap strip">
+    <a class="mark" href="#top"><i aria-hidden="true"></i>Album E-Ink</a>
+    <nav aria-label="Sections" data-i18n-nav>
+      <a href="#encres" data-i18n="nav1">Six encres</a>
+      <a href="#gestes" data-i18n="nav2">Le cadre</a>
+      <a href="#album" data-i18n="nav3">La page</a>
+      <a href="#installer" data-i18n="nav4">Installer</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="link-arrow" data-repo href="#" aria-label="GitHub">GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+  </div>
+
+  <div class="wrap cover-grid">
+    <div>
+      <h1><span class="pull" data-pull="Album E-Ink"><span>Album E-Ink</span></span></h1>
+      <p class="hook" data-i18n="hook">Le cadre photo qui change d'image tout seul. Sans cloud.</p>
+      <p class="sub" data-i18n="sub">Un firmware libre pour le cadre e-paper couleur Waveshare PhotoPainter 7,3″. Il fait défiler vos photos, ouvre son propre Wi-Fi pour en ajouter, et les traduit en six encres directement dans votre navigateur.</p>
+      <div class="cta">
+        <a class="btn" href="#installer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg><span data-i18n="cta1">Installer le firmware</span></a>
+        <a class="link-arrow" data-repo href="#"><span data-i18n="cta2">Code source sur GitHub</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      </div>
+      <div class="issue" data-i18n="issue"><span>Licence MIT</span><span>ESP32-S3</span><span>800 × 480</span><span>Hors ligne</span></div>
+    </div>
+
+    <div class="frame-wrap">
+      <figure class="frame" style="margin:0">
+        <div class="plate" id="heroPlate" role="img" aria-label="Photo de démonstration affichée en six encres" data-i18n-aria="heroAlt"></div>
+      </figure>
+      <div class="drums" id="heroDrums" aria-hidden="true"></div>
+      <div class="frame-cap">
+        <span data-i18n="heroCap">Le cadre change de photo toutes les 10 min. Ici, toutes les 7 s.</span>
+        <button type="button" id="heroPause" data-i18n="pause">Pause</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="spread inks" id="encres" aria-labelledby="h-inks">
+    <div class="wrap">
+      <div class="inks-grid">
+        <div>
+          <h2 id="h-inks"><span class="pull" data-pull="Six encres." data-i18n-pull="h1"><span data-i18n="h1">Six encres.</span></span></h2>
+          <p class="lede" style="margin-top:.8em" data-i18n="inksLede">L'écran Spectra E6 ne sait afficher que noir, blanc, jaune, rouge, bleu et vert. Toutes les autres couleurs naissent de points mêlés, comme une image imprimée.</p>
+          <p data-i18n="inksP">Album E-Ink fait cette conversion dans le navigateur, avant l'envoi : recadrage, exposition, saturation, styles Photo, Cartoon, Peinture ou Pop art, puis tramage. Vous voyez le résultat tel que le cadre l'affichera, pas une version embellie.</p>
+          <div class="ink-picker" id="inkPicker" role="group" aria-label="Isoler une encre" data-i18n-aria="isolate">
+            <span data-i18n="one">Une seule encre :</span>
+          </div>
+        </div>
+        <div>
+          <div class="compare" id="compare">
+            <img class="before" alt="" id="cmpBefore" src="img/winter-original.jpg" width="800" height="480">
+            <canvas class="after" id="cmpAfter" width="800" height="480"></canvas>
+            <span class="seam" aria-hidden="true"></span>
+            <span class="tag l" data-i18n="before">Photo</span><span class="tag r" data-i18n="after">Six encres</span>
+            <div class="loupe" id="loupe" aria-hidden="true"></div>
+            <input type="range" min="0" max="100" value="50" id="cmpRange" aria-label="Comparer la photo et sa version en six encres" data-i18n-aria="cmpAria">
+          </div>
+          <div class="scenes" id="scenes" role="group" aria-label="Images de démonstration" data-i18n-aria="scenesAria"></div>
+          <p class="fineprint" data-i18n="synthetic">Photos Pexels converties par l'outil du projet. Faites glisser la séparation ; sur ordinateur, survolez la partie « six encres » pour voir les points à la loupe.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread gestures" id="gestes" aria-labelledby="h-g">
+    <div class="wrap">
+      <h2 id="h-g"><span class="pull" data-pull="Un bouton suffit." data-i18n-pull="h2"><span data-i18n="h2">Un bouton suffit.</span></span></h2>
+      <div class="g-grid">
+        <ol class="g-list">
+          <li><div class="press" data-i18n="p0">Rien<small>par défaut</small></div><div><h3 data-i18n="t0">Le diaporama se déroule seul</h3><p data-i18n="d0">Une nouvelle photo toutes les 10 min, 30 min, 1 h, 3 h ou une fois par jour, avec une pause la nuit si vous voulez. Entre deux images, le cadre dort profondément.</p></div></li>
+          <li><div class="press">BOOT<small data-i18n="p1">appui court</small></div><div><h3 data-i18n="t1">Photo suivante</h3><p data-i18n="d1">Tout de suite, sans attendre l'intervalle.</p></div></li>
+          <li><div class="press">5 s<small data-i18n="p2">BOOT maintenu</small></div><div><h3 data-i18n="t2">Le cadre ouvre son Wi-Fi</h3><p data-i18n="d2">Il crée le réseau « Album E-Ink » et affiche la marche à suivre. Connectez-vous : la page de l'album s'ouvre d'elle-même.</p></div></li>
+          <li><div class="press">2 s<small data-i18n="p3">BOOT maintenu</small></div><div><h3 data-i18n="t3">Retour au diaporama</h3><p data-i18n="d3">Ou le bouton « Terminer » de la page. Sans activité, le cadre se rendort après 15 minutes.</p></div></li>
+        </ol>
+        <figure class="screen-print" style="margin:0">
+          <img src="ecran-configuration.png" width="800" height="480" loading="lazy" alt="Écran du cadre en mode configuration : se connecter au Wi-Fi Album E-Ink, ouvrir l'album, ajouter ou retirer des photos." data-i18n-alt="screenAlt">
+          <figcaption data-i18n="screenCap">L'écran réel du cadre en mode configuration, dessiné pour ses six encres (couleurs simulées).</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread album" id="album" aria-labelledby="h-a">
+    <div class="wrap">
+      <h2 id="h-a"><span class="pull" data-pull="Le cadre est son propre site." data-i18n-pull="h3"><span data-i18n="h3">Le cadre est son propre site.</span></span></h2>
+      <div class="album-layout">
+        <figure class="pasted" style="margin:0">
+          <span class="tape l" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
+          <img src="img/interface-galerie.jpg" width="1440" height="698" loading="lazy" alt="La page de l'album servie par le cadre : les photos affichées comme des tirages numérotés, avec les boutons Mélanger l'ordre et Ajouter des photos." data-i18n-alt="uiAlt">
+          <figcaption data-i18n="uiCap">La galerie, avec les photos de démonstration.</figcaption>
+        </figure>
+        <ul class="feat">
+          <li style="--c:var(--yellow)"><b data-i18n="a1">Une galerie qui dit la vérité</b><span data-i18n="a1d">Les photos du cadre, dans l'ordre de passage, avec les couleurs de l'encre.</span></li>
+          <li style="--c:var(--red)"><b data-i18n="a2">Le convertisseur intégré</b><span data-i18n="a2d">Glissez des JPEG : recadrage, couleurs, styles et tramage, puis envoi.</span></li>
+          <li style="--c:var(--blue)"><b data-i18n="a3">Tout un dossier d'un coup</b><span data-i18n="a3d">« Convertir et envoyer tout », avec la progression de chaque photo.</span></li>
+          <li style="--c:var(--green)"><b data-i18n="a4">Mélanger l'ordre</b><span data-i18n="a4d">Un tirage au sort, enregistré sur la carte SD.</span></li>
+          <li style="--c:var(--black)"><b data-i18n="a5">Intervalle et pause de nuit</b><span data-i18n="a5d">Avec l'autonomie estimée sur batterie pour chaque réglage.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread home" aria-labelledby="h-home">
+    <div class="dots" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 id="h-home" class="big" data-i18n="big">Pas de cloud. Pas d'appli. Pas de <s>compte</s>.</h2>
+      <div class="home-cols">
+        <p><b data-i18n="m1">Les photos restent à la maison</b><span data-i18n="m1d">Elles vont de votre ordinateur à la carte SD du cadre, par son propre Wi-Fi. Elles ne passent par aucun serveur.</span></p>
+        <p><b data-i18n="m2">La conversion se fait chez vous</b><span data-i18n="m2d">Le tramage en six encres tourne dans votre navigateur. Le cadre ne fait que ranger et afficher.</span></p>
+        <p><b data-i18n="m3">Tout le code est ouvert</b><span data-i18n="m3d">Firmware ESP-IDF, page web, outils : licence MIT. Lisez-le, changez-le, gardez-le.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread hardware" id="materiel" aria-labelledby="h-hw">
+    <div class="wrap">
+      <h2 id="h-hw"><span class="pull" data-pull="Un cadre à 6 couleurs." data-i18n-pull="h5"><span data-i18n="h5">Un cadre à 6 couleurs.</span></span></h2>
+      <div class="hw-grid">
+        <div>
+          <p class="lede" data-i18n="hwLede">Album E-Ink tourne sur le Waveshare ESP32-S3-PhotoPainter, un cadre e-paper 7,3 pouces vendu tout monté. L'écran garde son image même éteint : il ne consomme qu'en changeant de photo.</p>
+          <p data-i18n="hwP">Une carte microSD en FAT32 suffit pour commencer. Ajoutez une batterie lithium pour le poser où vous voulez, loin des prises.</p>
+          <p style="margin-top:1.6em"><a class="btn" href="https://www.waveshare.com/esp32-s3-photopainter.htm" rel="noopener"><span data-i18n="buy">Voir le cadre chez Waveshare</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></p>
+        </div>
+        <dl class="spec">
+          <dt data-i18n="s1">Écran</dt><dd data-i18n="s1d">Spectra E6, 7,3″, 800 × 480, six couleurs</dd>
+          <dt data-i18n="s2">Puce</dt><dd data-i18n="s2d">ESP32-S3, 16 Mo de flash, 8 Mo de PSRAM</dd>
+          <dt data-i18n="s3">Énergie</dt><dd data-i18n="s3d">AXP2101, USB-C, batterie 3,7 V en option (MX1.25)</dd>
+          <dt data-i18n="s4">Horloge</dt><dd data-i18n="s4d">PCF85063, pour la pause de nuit</dd>
+          <dt data-i18n="s5">Stockage</dt><dd data-i18n="s5d">microSD : photos en BMP 800 × 480</dd>
+          <dt data-i18n="s6">Boutons</dt><dd>BOOT, KEY, PWR</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="spread install" id="installer" aria-labelledby="h-i">
+    <div class="wrap">
+      <h2 id="h-i"><span class="pull" data-pull="À découper." data-i18n-pull="h6"><span data-i18n="h6">À découper.</span></span></h2>
+      <p class="lede" style="margin-top:.8em" data-i18n="iLede">Quatre étapes, une vingtaine de minutes. Il faut ESP-IDF v5.5.1 et un câble USB-C.</p>
+      <div class="coupon">
+        <svg class="scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
+        <ol class="steps">
+          <li><div><h3 data-i18n="i1">Réveillez le cadre</h3><p data-i18n="i1d">Branchez-le en USB-C et maintenez <kbd>BOOT</kbd> 5 secondes : il reste éveillé en mode configuration.</p></div></li>
+          <li><div><h3 data-i18n="i2">Sauvegardez le firmware d'origine</h3><p data-i18n="i2d">16 Mo, environ 4 minutes. C'est votre billet de retour.</p>
+            <div class="cmd"><code><span class="p">$ </span>python -m esptool --chip esp32s3 -p /dev/ttyACM0 read_flash 0 0x1000000 photopainter-origine.bin</code><button type="button" data-copy data-i18n="copy">Copier</button></div></div></li>
+          <li><div><h3 data-i18n="i3">Récupérez le code</h3><p data-i18n="i3d">Facultatif : changez le nom et le mot de passe du Wi-Fi dans <code>firmware/main/album_config.h</code>.</p>
+            <div class="cmd"><code id="cloneCmd"><span class="p">$ </span>git clone https://github.com/… album-eink</code><button type="button" data-copy data-i18n="copy">Copier</button></div></div></li>
+          <li><div><h3 data-i18n="i4">Compilez et flashez</h3><p data-i18n="i4d">Puis débranchez : la première photo de la carte s'affiche.</p>
+            <div class="cmd"><code><span class="p">$ </span>cd album-eink/firmware
+<span class="p">$ </span>idf.py set-target esp32s3
+<span class="p">$ </span>idf.py -p /dev/ttyACM0 flash</code><button type="button" data-copy data-i18n="copy">Copier</button></div></div></li>
+        </ol>
+        <p class="note" data-i18n="iNote">Pour revenir en arrière : <code>python -m esptool --chip esp32s3 -p /dev/ttyACM0 write_flash 0 photopainter-origine.bin</code>. Mot de passe Wi-Fi par défaut : <b>albumeink</b>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="mast"><span class="pull" data-pull="Album E-Ink"><span>Album E-Ink</span></span></div>
+    <div class="c-grid">
+      <div><h3 data-i18n="c1">Colophon</h3><p data-i18n="c1d">Firmware ESP-IDF, page web en un seul fichier, convertisseur en JavaScript et en Python. Composé en Bricolage Grotesque, imprimé avec les six encres de l'écran.</p></div>
+      <div><h3 data-i18n="c2">Crédits</h3><p data-i18n="c2d">Pilotes de la démo Waveshare PhotoPainter (MIT), XPowersLib de Lewis He (MIT), serveur DNS des exemples ESP-IDF (CC0), polices Kalam et Bricolage Grotesque (SIL OFL). Photos Pexels : Francesco Ungaro, Mike Art Visual Creator, byramblc, Kutlay Uyar.</p></div>
+      <div><h3 data-i18n="c3">Le code</h3><p><a class="link-arrow" data-repo href="#"><span data-i18n="c3d">Dépôt GitHub, licence MIT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></p></div>
+    </div>
+    <div class="inkbar" aria-hidden="true"><i style="--c:var(--black);outline:1px solid #444"></i><i style="--c:var(--white)"></i><i style="--c:var(--yellow)"></i><i style="--c:var(--red)"></i><i style="--c:var(--blue)"></i><i style="--c:var(--green)"></i></div>
+    <div class="legal"><span data-i18n="legal1">Projet indépendant, sans lien avec Waveshare ni Espressif.</span><span data-i18n="legal2">Changer de firmware se fait à vos risques : gardez la sauvegarde.</span></div>
+  </div>
+</footer>
+
+<script>
+// The one place to set the repository address once it exists.
+const REPO = 'https://github.com/martrch-lm72/album-eink';
+
+const INKS = [
+  {id:'black',  rgb:[28,28,30],    fr:'Noir',  en:'Black'},
+  {id:'white',  rgb:[230,230,222], fr:'Blanc', en:'White'},
+  {id:'yellow', rgb:[232,210,40],  fr:'Jaune', en:'Yellow'},
+  {id:'red',    rgb:[170,30,28],   fr:'Rouge', en:'Red'},
+  {id:'blue',   rgb:[40,74,158],   fr:'Bleu',  en:'Blue'},
+  {id:'green',  rgb:[48,100,62],   fr:'Vert',  en:'Green'},
+];
+const SCENES = ['oysters','balloons','winter','guitar'];
+const SCENE_LABEL = {balloons:{fr:'Montgolfières',en:'Hot-air balloons'}, oysters:{fr:'Étal d\'huîtres',en:'Oyster stall'}, winter:{fr:'Parc en hiver',en:'Winter park'}, guitar:{fr:'Guitariste',en:'Guitarist'}};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lang = 'fr';
+
+/* ── i18n ───────────────────────────────────────────────── */
+const EN = {
+  nav1:'Six inks', nav2:'The frame', nav3:'The page', nav4:'Install',
+  hook:'The photo frame that changes pictures on its own. No cloud.',
+  sub:'Free firmware for the Waveshare PhotoPainter 7.3″ colour e-paper frame. It cycles through your photos, opens its own Wi-Fi so you can add more, and turns them into six inks right in your browser.',
+  cta1:'Install the firmware', cta2:'Source code on GitHub',
+  issue:'<span>MIT licence</span><span>ESP32-S3</span><span>800 × 480</span><span>Offline</span>',
+  heroAlt:'Demo photo shown in six inks',
+  heroCap:'The frame changes photo every 10 min. Here, every 7 s.', pause:'Pause', play:'Play',
+  f1:'The inks', h1:'Six inks.',
+  inksLede:'The Spectra E6 panel can only show black, white, yellow, red, blue and green. Every other colour is made of mingled dots, like a printed picture.',
+  inksP:'Album E-Ink does that conversion in the browser, before uploading: crop, exposure, saturation, Photo, Cartoon, Painting or Pop art styles, then dithering. You see the result exactly as the frame will show it, not a prettier version.',
+  isolate:'Isolate one ink', one:'One ink only:', before:'Photo', after:'Six inks',
+  cmpAria:'Compare the photo with its six-ink version', scenesAria:'Demo images',
+  synthetic:'Pexels photos converted by the project\'s own tool. Drag the divider; on a computer, hover the “six inks” side to see the dots under a loupe.',
+  f2:'How to use it', h2:'One button is enough.',
+  p0:'Nothing<small>by default</small>', t0:'The slideshow runs itself', d0:'A new photo every 10 min, 30 min, 1 h, 3 h or once a day, with an optional night pause. Between pictures the frame is in deep sleep.',
+  p1:'short press', t1:'Next photo', d1:'Right away, without waiting for the interval.',
+  p2:'hold BOOT', t2:'The frame opens its Wi-Fi', d2:'It creates the “Album E-Ink” network and shows what to do. Connect, and the album page opens by itself.',
+  p3:'hold BOOT', t3:'Back to the slideshow', d3:'Or press “Terminer” on the page. When idle, the frame goes back to sleep after 15 minutes.',
+  screenAlt:'The frame\'s screen in configuration mode: connect to the Album E-Ink Wi-Fi, open the album, add or remove photos.',
+  screenCap:'The frame\'s real configuration screen, drawn for its six inks (simulated colours, interface in French).',
+  f3:'The album page', h3:'The frame is its own website.',
+  uiAlt:'The album page served by the frame: photos shown as numbered prints, with Shuffle and Add photos buttons.',
+  uiCap:'The gallery, with the demo photos (interface in French).',
+  a1:'A gallery that tells the truth', a1d:'The frame\'s photos, in playing order, in the ink\'s real colours.',
+  a2:'The built-in converter', a2d:'Drop JPEGs: crop, colours, styles and dithering, then upload.',
+  a3:'A whole folder at once', a3d:'“Convert and send all”, with progress for every photo.',
+  a4:'Shuffle the order', a4d:'A random draw, saved on the SD card.',
+  a5:'Interval and night pause', a5d:'With the estimated battery life for each setting.',
+  f4:'Manifesto', big:'No cloud. No app. No <s>account</s>.',
+  m1:'Photos stay at home', m1d:'They go from your computer to the frame\'s SD card over its own Wi-Fi. No server in between.',
+  m2:'Conversion happens on your side', m2d:'Six-ink dithering runs in your browser. The frame only stores and shows.',
+  m3:'All the code is open', m3d:'ESP-IDF firmware, web page, tools: MIT licence. Read it, change it, keep it.',
+  f5:'The hardware', h5:'A six-colour frame.',
+  hwLede:'Album E-Ink runs on the Waveshare ESP32-S3-PhotoPainter, a ready-made 7.3-inch e-paper frame. The panel keeps its picture with the power off: it only draws power when changing photo.',
+  hwP:'A FAT32 microSD card is all you need to start. Add a lithium battery to put it anywhere, far from sockets.',
+  buy:'See the frame at Waveshare',
+  s1:'Panel', s1d:'Spectra E6, 7.3″, 800 × 480, six colours', s2:'Chip', s2d:'ESP32-S3, 16 MB flash, 8 MB PSRAM',
+  s3:'Power', s3d:'AXP2101, USB-C, optional 3.7 V battery (MX1.25)', s4:'Clock', s4d:'PCF85063, for the night pause',
+  s5:'Storage', s5d:'microSD: photos as 800 × 480 BMP', s6:'Buttons',
+  f6:'Install', h6:'Cut along the line.',
+  iLede:'Four steps, about twenty minutes. You need ESP-IDF v5.5.1 and a USB-C cable.',
+  i1:'Wake the frame', i1d:'Plug it in over USB-C and hold <kbd>BOOT</kbd> for 5 seconds: it stays awake in configuration mode.',
+  i2:'Back up the original firmware', i2d:'16 MB, about 4 minutes. That is your ticket back.',
+  i3:'Get the code', i3d:'Optional: change the Wi-Fi name and password in <code>firmware/main/album_config.h</code>.',
+  i4:'Build and flash', i4d:'Then unplug: the card\'s first photo appears.',
+  iNote:'To go back: <code>python -m esptool --chip esp32s3 -p /dev/ttyACM0 write_flash 0 photopainter-origine.bin</code>. Default Wi-Fi password: <b>albumeink</b>.',
+  copy:'Copy', copied:'Copied',
+  c1:'Colophon', c1d:'ESP-IDF firmware, a single-file web page, a converter in JavaScript and Python. Set in Bricolage Grotesque, printed with the panel\'s six inks.',
+  c2:'Credits', c2d:'Drivers from the Waveshare PhotoPainter demo (MIT), XPowersLib by Lewis He (MIT), DNS server from the ESP-IDF examples (CC0), Kalam and Bricolage Grotesque fonts (SIL OFL). Pexels photos: Francesco Ungaro, Mike Art Visual Creator, byramblc, Kutlay Uyar.',
+  c3:'The code', c3d:'GitHub repository, MIT licence',
+  legal1:'Independent project, not affiliated with Waveshare or Espressif.', legal2:'Flashing other firmware is at your own risk: keep the backup.',
+};
+const FR = {pause:'Pause', play:'Lecture', copy:'Copier', copied:'Copié'};
+const t = k => (lang === 'en' ? EN[k] : FR[k]) ?? k;
+
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (el.dataset.fr === undefined) el.dataset.fr = el.innerHTML;
+    el.innerHTML = l === 'en' && EN[k] !== undefined ? EN[k] : el.dataset.fr;
+  });
+  document.querySelectorAll('[data-i18n-pull]').forEach(el => {
+    if (el.dataset.frPull === undefined) el.dataset.frPull = el.dataset.pull;
+    el.dataset.pull = l === 'en' ? EN[el.dataset.i18nPull] : el.dataset.frPull;
+  });
+  for (const [attr, key] of [['aria-label','i18nAria'],['alt','i18nAlt']]) {
+    document.querySelectorAll(`[data-${key.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}]`).forEach(el => {
+      const store = 'fr' + key;
+      if (el.dataset[store] === undefined) el.dataset[store] = el.getAttribute(attr) || '';
+      el.setAttribute(attr, l === 'en' ? EN[el.dataset[key]] : el.dataset[store]);
+    });
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  document.title = l === 'en' ? 'Album E-Ink — a free, cloud-free e-paper photo frame' : 'Album E-Ink — un cadre photo e-paper libre, sans cloud';
+  heroPause.textContent = t(paused ? 'play' : 'pause');
+  buildInkPicker();
+  fillRepo();
+  try { localStorage.setItem('albumEinkLang', l); } catch {}
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+function fillRepo(){
+  document.querySelectorAll('[data-repo]').forEach(a => a.href = REPO);
+  const clone = document.getElementById('cloneCmd');
+  clone.innerHTML = `<span class="p">$ </span>git clone ${REPO}.git album-eink`;
+}
+
+/* ── separations: split a six-ink image into one canvas per ink ── */
+const cache = new Map();
+function loadImg(src){ return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
+async function separations(scene){
+  if (cache.has(scene)) return cache.get(scene);
+  const img = await loadImg(`img/${scene}.png`);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  const sctx = src.getContext('2d', {willReadFrequently:true}); sctx.drawImage(img, 0, 0);
+  const px = sctx.getImageData(0, 0, W, H).data;
+  const layers = INKS.map(() => new ImageData(W, H));
+  for (let i = 0; i < px.length; i += 4) {
+    let best = 0, bd = 1e9;
+    for (let k = 0; k < 6; k++) {
+      const c = INKS[k].rgb, d = (px[i]-c[0])**2 + (px[i+1]-c[1])**2 + (px[i+2]-c[2])**2;
+      if (d < bd) { bd = d; best = k; }
+    }
+    const L = layers[best].data, c = INKS[best].rgb;
+    L[i] = c[0]; L[i+1] = c[1]; L[i+2] = c[2]; L[i+3] = 255;
+  }
+  const out = {W, H, src, layers};
+  cache.set(scene, out);
+  return out;
+}
+
+/* ── hero: the plate is printed drum by drum ── */
+const plate = document.getElementById('heroPlate');
+const drumsEl = document.getElementById('heroDrums');
+const heroPause = document.getElementById('heroPause');
+const PRINT_ORDER = [2, 3, 5, 4, 0];       // yellow, red, green, blue, black; white is the paper
+let heroIdx = 0, paused = reduce, heroTimer = null;
+
+INKS.forEach((ink, k) => {
+  const d = document.createElement('div'); d.className = 'drum'; d.style.setProperty('--c', `rgb(${ink.rgb})`);
+  d.innerHTML = `<b></b><span data-ink="${k}"></span>`; drumsEl.append(d);
+});
+function labelDrums(){ drumsEl.querySelectorAll('span').forEach(s => s.textContent = INKS[s.dataset.ink][lang]); }
+
+async function printHero(scene){
+  const sep = await separations(scene);
+  const canvases = INKS.map((ink, k) => {
+    const c = document.createElement('canvas'); c.width = sep.W; c.height = sep.H;
+    c.className = 'ink-' + ink.id; c.getContext('2d').putImageData(sep.layers[k], 0, 0);
+    return c;
+  });
+  plate.replaceChildren(canvases[1], ...PRINT_ORDER.map(k => canvases[k]));
+  const drums = [...drumsEl.children];
+  drums.forEach(d => d.classList.remove('on'));
+  if (reduce) return;
+  PRINT_ORDER.forEach((k, n) => {
+    const c = canvases[k];
+    const dx = (n % 2 ? -1 : 1) * (18 + n * 6), dy = (n % 3 - 1) * 10;
+    c.animate([
+      {transform:`translate(${dx}px, ${dy}px)`, opacity:0},
+      {transform:`translate(${dx * .08}px, ${dy * .08}px)`, opacity:1, offset:.75},
+      {transform:'translate(0,0)', opacity:1}
+    ], {duration:620, delay:120 + n * 230, easing:'cubic-bezier(.16,1,.3,1)', fill:'backwards'});
+    setTimeout(() => { drums[k].classList.add('on'); setTimeout(() => drums[k].classList.remove('on'), 520); }, 120 + n * 230);
+  });
+}
+function scheduleHero(){
+  clearTimeout(heroTimer);
+  if (paused) return;
+  heroTimer = setTimeout(() => { heroIdx = (heroIdx + 1) % SCENES.length; printHero(SCENES[heroIdx]).then(scheduleHero); }, 7000);
+}
+heroPause.addEventListener('click', () => { paused = !paused; heroPause.textContent = t(paused ? 'play' : 'pause'); scheduleHero(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(heroTimer); else scheduleHero(); });
+
+/* ── before / after, ink isolation, loupe ── */
+const cmp = document.getElementById('compare'), range = document.getElementById('cmpRange');
+const after = document.getElementById('cmpAfter'), before = document.getElementById('cmpBefore');
+const loupe = document.getElementById('loupe'), scenesEl = document.getElementById('scenes');
+let cmpScene = 'winter', isolated = -1;
+
+async function drawCompare(){
+  const sep = await separations(cmpScene);
+  before.src = `img/${cmpScene}-original.jpg`;
+  const ctx = after.getContext('2d');
+  if (isolated < 0) ctx.drawImage(sep.src, 0, 0);
+  else {
+    ctx.fillStyle = '#e6e6de'; ctx.fillRect(0, 0, sep.W, sep.H);
+    const tmp = document.createElement('canvas'); tmp.width = sep.W; tmp.height = sep.H;
+    tmp.getContext('2d').putImageData(sep.layers[isolated], 0, 0); ctx.drawImage(tmp, 0, 0);
+  }
+  loupe.style.backgroundImage = `url(${after.toDataURL()})`;
+}
+SCENES.forEach(s => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(s === cmpScene));
+  b.innerHTML = `<img src="img/${s}.png" alt="" width="96" height="58" loading="lazy">`;
+  b.dataset.scene = s;
+  b.addEventListener('click', () => { cmpScene = s; scenesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawCompare(); });
+  scenesEl.append(b);
+});
+function buildInkPicker(){
+  const box = document.getElementById('inkPicker');
+  box.querySelectorAll('button').forEach(b => b.remove());
+  INKS.forEach((ink, k) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.style.setProperty('--c', `rgb(${ink.rgb})`); b.setAttribute('aria-pressed', String(isolated === k));
+    b.innerHTML = `<i></i>${ink[lang]}`;
+    b.addEventListener('click', () => { isolated = isolated === k ? -1 : k; buildInkPicker(); drawCompare(); if (+range.value > 60) setCut(35); });
+    box.append(b);
+  });
+  labelDrums();
+  scenesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-label', SCENE_LABEL[b.dataset.scene][lang]));
+}
+function setCut(v){ range.value = v; cmp.style.setProperty('--cut', v + '%'); }
+range.addEventListener('input', () => setCut(range.value));
+cmp.addEventListener('pointermove', e => {
+  const r = cmp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (e.pointerType !== 'mouse' || x / r.width * 100 < +range.value) { loupe.style.display = 'none'; return; }
+  const Z = 5, s = 150;
+  loupe.style.display = 'block';
+  loupe.style.left = (x - s / 2) + 'px'; loupe.style.top = (y - s / 2) + 'px';
+  loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
+  loupe.style.backgroundPosition = `${-x * Z + s / 2}px ${-y * Z + s / 2}px`;
+});
+cmp.addEventListener('pointerleave', () => loupe.style.display = 'none');
+
+/* ── copy buttons ── */
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const text = b.previousElementSibling.innerText.replace(/^\$ /gm, '');
+  try { await navigator.clipboard.writeText(text); } catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  b.textContent = t('copied'); setTimeout(() => b.textContent = t('copy'), 1600);
+}));
+
+/* ── start ── */
+let saved = null; try { saved = localStorage.getItem('albumEinkLang'); } catch {}
+setLang(saved === 'fr' || saved === 'en' ? saved : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'));
+printHero(SCENES[0]).then(scheduleHero);
+drawCompare();
+</script>
+</body>
+</html>

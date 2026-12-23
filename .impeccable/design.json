@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T21:33:33+00:00",
+  "title": "Design System: Album E-Ink",
+  "extensions": {
+    "colorMeta": {
+      "ink-black": {
+        "role": "neutral",
+        "displayName": "Drum Black",
+        "canonical": "oklch(22.7% 0.004 286)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#454547",
+          "#666667",
+          "#89898a",
+          "#aeaeaf",
+          "#d1d1d2",
+          "#eeeeef"
+        ]
+      },
+      "ink-white": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "oklch(92.3% 0.011 107)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262625",
+          "#454542",
+          "#666662",
+          "#898984",
+          "#aeaea8",
+          "#d1d1ca",
+          "#efefea"
+        ]
+      },
+      "ink-yellow": {
+        "role": "secondary",
+        "displayName": "Sunflower Yellow",
+        "canonical": "oklch(85.6% 0.170 101)",
+        "tonalRamp": [
+          "#2d2700",
+          "#4f4600",
+          "#736703",
+          "#9a8b0f",
+          "#c3b01c",
+          "#e9d32c",
+          "#f5e36a",
+          "#fbf1a9"
+        ]
+      },
+      "ink-red": {
+        "role": "primary",
+        "displayName": "Riso Red",
+        "canonical": "oklch(47.8% 0.175 28)",
+        "tonalRamp": [
+          "#200000",
+          "#570000",
+          "#860108",
+          "#b32f29",
+          "#d36156",
+          "#f28e82",
+          "#ffb7ac",
+          "#ffe2dc"
+        ]
+      },
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Riso Blue",
+        "canonical": "oklch(43.4% 0.143 265)",
+        "tonalRamp": [
+          "#020823",
+          "#081e5e",
+          "#1f3e8c",
+          "#4062b0",
+          "#6787cd",
+          "#91adea",
+          "#b8d1ff",
+          "#e2efff"
+        ]
+      },
+      "ink-green": {
+        "role": "tertiary",
+        "displayName": "Riso Green",
+        "canonical": "oklch(45.6% 0.084 151)",
+        "tonalRamp": [
+          "#020f05",
+          "#062f14",
+          "#21502f",
+          "#42734e",
+          "#6b9574",
+          "#95b99c",
+          "#bcdac2",
+          "#e4f3e7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Riso Paper",
+        "canonical": "oklch(96.0% 0.004 122)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454544",
+          "#666665",
+          "#898988",
+          "#adaeac",
+          "#d0d1cf",
+          "#eeefed"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Mount Sheet",
+        "canonical": "oklch(98.7% 0.005 106)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454544",
+          "#666664",
+          "#898987",
+          "#aeaeab",
+          "#d1d1ce",
+          "#efefec"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(41.0% 0.003 286)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#454547",
+          "#666668",
+          "#89898b",
+          "#aeaeaf",
+          "#d1d1d2",
+          "#eeeeef"
+        ]
+      },
+      "red-lift": {
+        "role": "primary",
+        "displayName": "Red Lift",
+        "canonical": "#bb2421",
+        "tonalRamp": [
+          "#200000",
+          "#570000",
+          "#860108",
+          "#b32f29",
+          "#d36156",
+          "#f28e82",
+          "#ffb7ac",
+          "#ffe2dc"
+        ]
+      },
+      "yellow-lift": {
+        "role": "secondary",
+        "displayName": "Yellow Lift",
+        "canonical": "#f2df4a",
+        "tonalRamp": [
+          "#2d2700",
+          "#4f4600",
+          "#736703",
+          "#9a8b0f",
+          "#c3b01c",
+          "#e9d32c",
+          "#f5e36a",
+          "#fbf1a9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Cover title, manifesto line, colophon masthead only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per spread, always overprinted with a second pull."
+      },
+      "hook": {
+        "displayName": "Hook",
+        "purpose": "The one-line promise under the cover title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Item heads in lists and install steps."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The paragraph that opens a spread."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text on the project page, max 62ch."
+      },
+      "app-title": {
+        "displayName": "App Title",
+        "purpose": "Section titles in the album web UI."
+      },
+      "app-body": {
+        "displayName": "App Body",
+        "purpose": "Album web UI text, tabular numerals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked labels on drums, tags, stickers, meta lines."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Shell commands inside the coupon only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bezel",
+        "value": "0 1px 0 rgba(28,28,30,.12), 0 18px 40px -14px rgba(60,40,0,.45), 0 4px 10px -4px rgba(60,40,0,.3)",
+        "purpose": "The frame bezel on the yellow cover."
+      },
+      {
+        "name": "pasted-print",
+        "value": "0 26px 50px -22px rgba(0,0,0,.6)",
+        "purpose": "Large mounted screenshots on the project page."
+      },
+      {
+        "name": "screen-print",
+        "value": "0 22px 40px -18px rgba(0,0,20,.7)",
+        "purpose": "The e-paper screen print on the blue flood."
+      },
+      {
+        "name": "gallery-print",
+        "value": "0 14px 26px -14px rgba(28,28,30,.55)",
+        "purpose": "Photos in the album UI gallery."
+      },
+      {
+        "name": "workshop-print",
+        "value": "0 16px 30px -14px rgba(28,28,30,.55)",
+        "purpose": "The converted preview in the album UI workshop."
+      },
+      {
+        "name": "staple",
+        "value": "1px 2px 2px rgba(28,28,30,.3)",
+        "purpose": "Staples on the cover fold."
+      },
+      {
+        "name": "loupe",
+        "value": "0 10px 24px -8px rgba(0,0,0,.5)",
+        "purpose": "The dither loupe over the compare slider."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "All hover lifts, print straightening and arrow nudges."
+      },
+      {
+        "name": "button-lift",
+        "value": "transform .35s",
+        "purpose": "Ink button hover lift of 2px."
+      },
+      {
+        "name": "print-settle",
+        "value": "transform .3s",
+        "purpose": "Mounted print straightens and lifts 3px on hover."
+      },
+      {
+        "name": "print-on-load",
+        "value": "scripted",
+        "purpose": "Cover plate printed drum by drum: six ink layers slide into registration; skipped under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "nav",
+        "value": "760px"
+      },
+      {
+        "name": "md",
+        "value": "820px"
+      },
+      {
+        "name": "lg",
+        "value": "900px"
+      },
+      {
+        "name": "xl",
+        "value": "980px"
+      },
+      {
+        "name": "album-panels",
+        "value": "1000px"
+      }
+    ],
+    "texture": [
+      {
+        "name": "paper-grain",
+        "value": "SVG feTurbulence fractalNoise baseFrequency .9, multiply, opacity .22 (page) / .18 (album)",
+        "purpose": "Fixed overlay over every surface."
+      },
+      {
+        "name": "halftone",
+        "value": "radial-gradient(circle, ink 0 32%, transparent 34%) at 9-12px cells",
+        "purpose": "Dot fields on cover and manifesto, loading wells."
+      },
+      {
+        "name": "tape",
+        "value": "rgba(232,210,40,.78-.8), multiply, rotated -6 to 5deg",
+        "purpose": "Holds mounted prints."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Primary action: a flat red ink block.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v12M6 10l6 6 6-6M5 20h14\"/></svg>Installer le firmware</a>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-btn{display:inline-flex;align-items:center;gap:.55em;font:750 17px/1.2 var(--font);padding:.72em 1.25em .78em;border:0;border-radius:2px;color:var(--paper);background:var(--red);text-decoration:none;cursor:pointer;transition:transform .35s var(--ease)} .ds-btn svg{width:1.1em;height:1.1em} .ds-btn:hover{transform:translateY(-2px);background:#bb2421} .ds-btn:active{transform:translateY(1px)} .ds-btn:focus-visible{outline:3px solid var(--red);outline-offset:4px}"
+    },
+    {
+      "name": "Yellow Button",
+      "kind": "button",
+      "refersTo": "button-yellow",
+      "description": "The same ink block in yellow, for dark floods and copy actions.",
+      "html": "<div class=\"ds-flood\"><button class=\"ds-btn-y\">Copier</button></div>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-flood{background:var(--green);padding:24px} .ds-btn-y{font:750 16px/1.2 var(--font);padding:.72em 1.25em .78em;border:0;border-radius:2px;background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .35s var(--ease)} .ds-btn-y:hover{background:#f2df4a;transform:translateY(-2px)} .ds-btn-y:active{transform:translateY(1px)} .ds-btn-y:focus-visible{outline:3px solid var(--red);outline-offset:4px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Album UI secondary action: paper block with a 2px black border.",
+      "html": "<button class=\"ds-btn-o\">Mélanger l'ordre</button>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-btn-o{font:700 15px/1.2 var(--font);min-height:44px;padding:10px 18px;border:2px solid var(--black);background:var(--paper);color:var(--black);border-radius:2px;cursor:pointer;transition:transform .2s var(--ease)} .ds-btn-o:hover{background:#fff;transform:translate(-1px,-1px)} .ds-btn-o:active{transform:translate(1px,1px)} .ds-btn-o:focus-visible{outline:3px solid var(--red);outline-offset:3px}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Album UI tabs on the yellow header band; active tab is black with yellow text.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-on\">Album</button><button class=\"ds-tab\">Ajouter</button><button class=\"ds-tab\">Réglages</button></nav>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-tabs{display:flex;gap:6px;background:var(--yellow);padding:14px;border-bottom:3px solid var(--black)} .ds-tab{font:650 15px/1.2 var(--font);min-height:44px;padding:10px 18px;border:2px solid transparent;background:transparent;color:var(--black);border-radius:2px;cursor:pointer} .ds-tab:hover{background:rgba(255,255,255,.35);border-color:var(--black)} .ds-tab:focus-visible{outline:3px solid var(--red);outline-offset:3px} .ds-tab.ds-on{background:var(--black);color:var(--yellow);border-color:var(--black)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sheet field with a 2px black border, 44px tall.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"vacances-2025\">",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-input{font:15px var(--font);color:var(--black);background:var(--sheet);border:2px solid var(--black);border-radius:2px;padding:8px 10px;min-height:44px} .ds-input:hover{background:#fff} .ds-input:focus-visible{outline:3px solid var(--red);outline-offset:3px}"
+    },
+    {
+      "name": "Mounted Print",
+      "kind": "card",
+      "refersTo": "print",
+      "description": "A photo mounted on a tilted sheet with two yellow tape strips.",
+      "html": "<figure class=\"ds-print\"><i class=\"ds-tape ds-l\"></i><i class=\"ds-tape ds-r\"></i><div class=\"ds-im\"></div><figcaption>12</figcaption></figure>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-print{position:relative;width:240px;margin:24px;background:var(--sheet);padding:10px 10px 0;border:2px solid var(--black);box-shadow:0 14px 26px -14px rgba(28,28,30,.55);transform:rotate(-1.2deg);transition:transform .3s var(--ease)} .ds-print:hover{transform:rotate(0) translateY(-3px)} .ds-tape{position:absolute;top:-12px;width:74px;height:24px;background:rgba(232,210,40,.8);mix-blend-mode:multiply;z-index:2} .ds-l{left:14%;transform:rotate(-5deg)} .ds-r{right:14%;transform:rotate(4deg)} .ds-im{aspect-ratio:5/3;background:radial-gradient(circle,var(--blue) 0 32%,transparent 34%) 0 0/6px 6px,var(--white)} .ds-print figcaption{font:800 20px/1 var(--font);letter-spacing:-.03em;padding:8px 2px 10px}"
+    },
+    {
+      "name": "Overprinted Heading",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "Spread headline with a misregistered second pull in another ink.",
+      "html": "<h2 class=\"ds-h\"><span class=\"ds-pull\" data-pull=\"Six encres.\"><span>Six encres.</span></span></h2>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-h{font:800 72px/.92 var(--font);letter-spacing:-.04em;font-variation-settings:\"wdth\" 80;margin:0;padding:16px;background:var(--paper)} .ds-pull{position:relative;display:inline-block} .ds-pull::before{content:attr(data-pull);position:absolute;left:0;top:0;color:var(--yellow);mix-blend-mode:multiply;transform:translate(-3px,3px)} .ds-pull>span{position:relative;color:var(--black)}"
+    },
+    {
+      "name": "Install Coupon",
+      "kind": "custom",
+      "refersTo": "coupon",
+      "description": "Dashed cut-out zone with red step numerals and a black command block.",
+      "html": "<div class=\"ds-coupon\"><div class=\"ds-step\"><b>1</b><div><h3>Cloner le dépôt</h3><div class=\"ds-cmd\"><code><span>$ </span>git clone …</code><button>Copier</button></div></div></div></div>",
+      "css": ":host{--black:#1c1c1e;--white:#e6e6de;--yellow:#e8d228;--red:#aa1e1c;--blue:#284a9e;--green:#30643e;--paper:#f1f2ef;--sheet:#fbfbf7;--font:\"Bricolage\",\"Trebuchet MS\",sans-serif;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font);color:var(--black)} .ds-coupon{border:3px dashed var(--black);padding:32px;background:var(--paper)} .ds-step{display:grid;grid-template-columns:56px 1fr;gap:18px} .ds-step b{font:800 48px/.85 var(--font);color:var(--red);letter-spacing:-.04em} .ds-step h3{font:800 24px/1.02 var(--font);margin:0 0 .45em} .ds-cmd{display:flex;background:var(--black);color:var(--paper);border-radius:2px;overflow:hidden} .ds-cmd code{font:14px/1.5 ui-monospace,Menlo,monospace;padding:14px 16px;flex:1} .ds-cmd code span{color:var(--yellow)} .ds-cmd button{font:750 13px var(--font);border:0;background:var(--yellow);color:var(--black);padding:0 16px;cursor:pointer;min-width:92px} .ds-cmd button:hover{background:#f2df4a} .ds-cmd button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Six-Ink Riso Zine",
+    "overview": "Every surface of Album E-Ink is printed, not lit. The project page, the frame's own album web page and the e-paper screens the frame draws itself are all pulls of one risograph fanzine whose only inks are the six the panel can physically show: black, white, yellow, red, blue, green, at their measured values. Colour comes from ink on stock, never from glows, gradients or glass. Whole spreads change paper stock (sunflower yellow cover, white riso paper, a blue, red or green ink flood), and a picture is always a dot-dithered plate, the same truth the frame shows.\n\nThe print process stays visible on purpose: headings are overprinted with a second, slightly misregistered pull of the same words; halftone dot fields bleed off the edges of the cover; a fine paper grain multiplies over everything; photos are mounted prints held by yellow tape strips and tilted a degree or so off square; the install commands sit inside a dashed cut-out coupon. One typeface, Bricolage Grotesque, does all the talking from hairline captions to 800-weight titles condensed on its width axis.\n\nThe world refuses the dark maker hero with a product shot over three feature cards, and refuses anything that makes the e-paper look nicer than it is.",
+    "keyCharacteristics": [
+      "Six measured inks on a near-white riso paper, nothing else.",
+      "Overprinted, misregistered headings in a second ink.",
+      "Halftone dot fields and paper grain as the only texture.",
+      "Mounted prints with yellow tape, tilted, with soft paper drop shadows.",
+      "Flat ink blocks for actions, 2px corners, 2px black rules.",
+      "One family, Bricolage Grotesque; mono only for shell commands."
+    ],
+    "rules": [
+      {
+        "name": "The Six Drums Rule",
+        "body": "Every hue on any surface is one of the six measured inks; paper, sheet and soft ink are the only additions. If a colour cannot be named as a drum, it does not belong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Plate Rule",
+        "body": "Dithered previews sit on Panel White (#e6e6de) and render `image-rendering: pixelated`; never smooth, sharpen or brighten them beyond what the frame will show.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Flood Per Spread Rule",
+        "body": "A spread is either paper or one full-bleed ink flood (yellow, blue, red, green, black); text on a flood is paper, accents on a flood are yellow.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Only Bricolage Grotesque; mono is allowed in command blocks and nowhere else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Ink Rule",
+        "body": "Buttons, tabs, fields, cards and bands have no shadow. Only an object that could be lifted off the page casts one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use only the six measured inks (#1c1c1e, #e6e6de, #e8d228, #aa1e1c, #284a9e, #30643e) plus Riso Paper (#f1f2ef), Mount Sheet (#fbfbf7) and Soft Ink (#4a4a4c).",
+      "**Do** overprint every spread headline with a misregistered second pull in another ink, multiply blend.",
+      "**Do** show photos as dithered plates on Panel White with `image-rendering: pixelated`.",
+      "**Do** mount photos as tilted prints with yellow tape strips and a soft paper shadow.",
+      "**Do** keep touch targets at least 44px and body text at 16px or more in the album UI.",
+      "**Do** keep the album UI self-contained: embedded font, inline SVG icons, no network."
+    ],
+    "donts": [
+      "**Don't** add a dark hero with a product shot over three feature cards.",
+      "**Don't** use colour-wash gradients, glows, glassmorphism or any hue outside the six drums; gradients exist only as halftone dot geometry, fade masks and the staple's metal.",
+      "**Don't** put shadows on buttons, fields, cards or bands, and never a hard offset shadow.",
+      "**Don't** add a second typeface; mono only inside command blocks.",
+      "**Don't** round corners beyond 3px except the loupe and compare handle.",
+      "**Don't** put a small uppercase label above a heading; labels live on drums, tags, stickers and meta lines only."
+    ]
+  }
+}

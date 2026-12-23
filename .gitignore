@@ -1,0 +1,24 @@
+# Private photos and test material: never published
+export/
+exemples_waveshare/
+*.bmp
+!firmware/main/assets/*.bin
+
+# Design-tool working files (they embed real photos)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/build/
+
+# Build output and local settings
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+firmware/managed_components/
+firmware/tools/out/
+firmware/tools/fonts/
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
